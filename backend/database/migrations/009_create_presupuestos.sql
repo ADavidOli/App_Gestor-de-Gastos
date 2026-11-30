@@ -1,0 +1,14 @@
+CREATE TABLE presupuestos (
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    codigo VARCHAR(10) NOT NULL UNIQUE,
+    usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    anio SMALLINT NOT NULL CHECK(anio>0),
+    mes SMALLINT NOT NULL CHECK(mes BETWEEN 1 AND 12),
+    monto NUMERIC(12,2) NOT NULL CHECK(monto > 0),
+    modificaciones SMALLINT NOT NULL DEFAULT 0 CHECK(modificaciones BETWEEN 0 AND 3),
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT uq_presupuestos_usuario_periodo
+    UNIQUE (usuario_id, anio, mes)  
+
+);

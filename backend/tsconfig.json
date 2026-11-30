@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    // Estructura de carpetas
+    "rootDir": "./src",
+    "outDir": "./dist",
+
+    // Entorno Node.js moderno
+    "module": "nodenext",
+    "target": "es2022",
+    "lib": ["es2023"],
+    "types": ["node"],
+
+    // Depuración (útil para ver errores en líneas exactas de TS)
+    "sourceMap": true,
+
+    // Reglas estrictas recomendadas
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "noUncheckedSideEffectImports": true,
+    "moduleDetection": "force",
+    "skipLibCheck": true
+  },
+  "include": ["src/**/*"]
+}

@@ -1,0 +1,10 @@
+CREATE TABLE tokens_refresh(
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    sesion_id INTEGER NOT NULL REFERENCES sesiones(id) ON DELETE CASCADE,
+    token_hash VARCHAR(255) NOT NULL UNIQUE,
+    expires_at TIMESTAMPTZ NOT NULL, 
+    used_at TIMESTAMPTZ,
+    revoked_at TIMESTAMPTZ,
+    replaced_by_id INTEGER REFERENCES tokens_refresh(id),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
