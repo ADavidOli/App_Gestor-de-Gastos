@@ -7,6 +7,6 @@ route.get('/', CategoriasController.getCategorias);
 route.post('/create', CategoriasController.createCategorias);
 route.get('/:id', CategoriasController.GetOneCategoria);
 route.patch('/:id',CategoriasController.UpdateCategoria);
-route.delete('/:id',CategoriasController.DeleteCategoria);
+route.patch('/state/:id',CategoriasController.CategoriaState);
 
 export default route;

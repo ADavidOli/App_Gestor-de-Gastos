@@ -71,4 +71,14 @@ export class CategoriasService {
         return resultado.rows[0];
 
     }
+
+    static async categoriaState(idCategoaria: CategoriaId) {
+        const state = (await this.getOneCategoria(idCategoaria)).activo;
+        const nuevoEstado = state ? false : true;
+
+        const resultado = await pool.query<categoriaI>(`UPDATE categorias SET activo = $1 WHERE id = $2 RETURNING *`, [nuevoEstado,idCategoaria.id]);
+        return resultado.rows[0]
+    }
+
+
 }

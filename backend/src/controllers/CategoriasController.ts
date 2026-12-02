@@ -66,8 +66,20 @@ export class CategoriasController {
             })
         }
     } 
-    static async DeleteCategoria() {
-
+    static async CategoriaState(req:Params<CategoriaId>, res: Response) {
+        try {
+            const id = Number(req.params.id);
+            const categoria = await CategoriasService.categoriaState({id});
+            res.status(200).json({
+                msg: "estado actualizado correctamente",
+                categoria
+            })
+        } catch (error) {
+            return res.status(404).json({
+                msg: error instanceof Error ? error.message : "Error interno"
+            })
+        }
+     
     }
 
 }
