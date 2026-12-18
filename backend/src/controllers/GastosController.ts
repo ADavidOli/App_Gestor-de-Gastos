@@ -1,13 +1,24 @@
-import type { Req, Params, Body } from "../types/request.type.js";
-import type {  Request, Response } from "express";
+import type { Req, Params, Body, Query } from "../types/request.type.js";
+import type { Request, Response } from "express";
 import { GastosService } from "../services/Gastos.service.js";
 import type { createGastosDTO, GastosId, updateGastoDTO } from "../types/gastos.type.js";
+import type { filtrosI } from "../types/filtros.type.js";
 
 export class GastosController {
 
-    static async getAllGastos(req:Request,res: Response){
+    static async getAllGastos(req: Query<filtrosI>, res: Response) {
         try {
-            const gastos = await GastosService.getGastos();
+
+            const filtro: filtrosI = {};
+
+            if (req.query.mes !== undefined) {
+                filtro.mes = Number(req.query.mes);
+            }
+
+            if (req.query.anio !== undefined) {
+                filtro.anio = Number(req.query.anio);
+            }
+            const gastos = await GastosService.getGastos(filtro);
             return res.status(200).json({
                 msg: "gastos obtenidos correctamente",
                 gastos
@@ -18,7 +29,7 @@ export class GastosController {
             })
         }
     }
-    static async createGasto(req:Body<createGastosDTO>, res:Response){
+    static async createGasto(req: Body<createGastosDTO>, res: Response) {
         try {
             const datos = req.body;
             const gasto = await GastosService.postGastos(datos);
@@ -32,15 +43,15 @@ export class GastosController {
             })
         }
     }
-    static async findGasto(req:Params<GastosId>, res:Response){
+    static async findGasto(req: Params<GastosId>, res: Response) {
         try {
             const id = Number(req.params.id);
-            const gasto = await GastosService.findGastoById({id})
-            return  res.status(200).json({
+            const gasto = await GastosService.findGastoById({ id })
+            return res.status(200).json({
                 msg: "gasto obtenido con exito",
                 gasto
             })
-            
+
         } catch (error) {
             return res.status(500).json({
                 msg: error instanceof Error ? error.message : "Error interno"
@@ -48,20 +59,20 @@ export class GastosController {
         }
     }
 
-    static async updateGasto(req:Req<GastosId, updateGastoDTO> , res: Response){
+    static async updateGasto(req: Req<GastosId, updateGastoDTO>, res: Response) {
         try {
             const id = Number(req.params.id);
             const gasto = req.body;
 
-            const gastoActualizado = await GastosService.updateGasto({id}, gasto);
-            
+            const gastoActualizado = await GastosService.updateGasto({ id }, gasto);
+
             return res.status(201).json({
                 msg: "gasto actualizado correctamente",
                 gastoActualizado
             })
-            
 
-            
+
+
         } catch (error) {
             return res.status(500).json({
                 msg: error instanceof Error ? error.message : "Error interno"
@@ -69,10 +80,10 @@ export class GastosController {
         }
     }
 
-    static async deleteGasto(req:Params<GastosId>, res:Response){
+    static async deleteGasto(req: Params<GastosId>, res: Response) {
         try {
             const id = req.params.id;
-            const mensaje =  await GastosService.deleteGasto({id});
+            const mensaje = await GastosService.deleteGasto({ id });
             return res.status(200).json({
                 msg: mensaje
             })
