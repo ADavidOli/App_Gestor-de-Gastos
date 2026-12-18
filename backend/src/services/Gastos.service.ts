@@ -5,30 +5,40 @@ import type { filtrosI } from "../types/filtros.type.js";
 import type { createGastosDTO, GastosI, GastosId, updateGastoDTO } from "../types/gastos.type.js";
 
 export class GastosService {
-
     private static validarFiltros(filtro: filtrosI): void {
+
         if (filtro.mes !== undefined) {
             if (!Number.isInteger(filtro.mes) || filtro.mes < 1 || filtro.mes > 12) {
-                throw new AppMessage(400, "el mes ingresado no es uno valido")
+                throw new AppMessage(400, "El mes ingresado no es válido");
             }
         }
 
         if (filtro.anio !== undefined) {
             if (!Number.isInteger(filtro.anio) || filtro.anio < 2000) {
-                throw new Error("El año no es válido");
+                throw new AppMessage(400, "El año ingresado no es válido");
             }
         }
-    }
 
+    }
 
 
     static async getGastos(filtros: filtrosI = {}): Promise<GastosI[]> {
 
-        this.validarFiltros(filtros);
-
+        // 1. Comprobar propiedades permitidas
         const propiedades = Object.keys(filtros);
 
+        const parametrosPermitidos = ['mes', 'anio'];
+
+        if (propiedades.some(propiedad => !parametrosPermitidos.includes(propiedad))) {
+            throw new AppMessage(400, "Filtro no permitido por el sistema");
+        }
+
+        // 2. Validar valores
+        this.validarFiltros(filtros);
+
+        // 3. Si no existen filtros, obtener todos los gastos
         if (propiedades.length === 0) {
+
             const resultado = await pool.query<GastosI>(
                 `SELECT * FROM gastos ORDER BY codigo ASC`
             );
@@ -36,48 +46,48 @@ export class GastosService {
             return resultado.rows;
         }
 
-        const parametrosPermitidos = ['mes', 'anio'];
-
-        if (propiedades.some(propiedad => !parametrosPermitidos.includes(propiedad))) {
-            throw new AppMessage(400, 'Filtro no permitido por el sistema');
-        }
-
+        // 4. Construir consulta dinámica
         const condiciones: string[] = [];
         const valores: number[] = [];
 
         for (const propiedad of propiedades) {
+
             switch (propiedad) {
+
                 case 'mes':
-                    if (filtros.mes !== undefined) {
-                        valores.push(filtros.mes);
-                        condiciones.push(
-                            `EXTRACT(MONTH FROM fecha) = $${valores.length}`
-                        );
-                    }
+
+                    valores.push(filtros.mes!);
+
+                    condiciones.push(
+                        `EXTRACT(MONTH FROM fecha) = $${valores.length}`
+                    );
+
                     break;
 
                 case 'anio':
-                    if (filtros.anio !== undefined) {
-                        valores.push(filtros.anio);
-                        condiciones.push(
-                            `EXTRACT(YEAR FROM fecha) = $${valores.length}`
-                        );
-                    }
+
+                    valores.push(filtros.anio!);
+
+                    condiciones.push(
+                        `EXTRACT(YEAR FROM fecha) = $${valores.length}`
+                    );
+
                     break;
             }
-
         }
 
+        // 5. Ejecutar consulta
         const query = `
         SELECT *
         FROM gastos
         WHERE ${condiciones.join(' AND ')}
         ORDER BY codigo ASC
-         `;
+    `;
 
         const resultado = await pool.query<GastosI>(query, valores);
 
         return resultado.rows;
+
     }
 
     static async postGastos(datos: createGastosDTO): Promise<GastosI> {

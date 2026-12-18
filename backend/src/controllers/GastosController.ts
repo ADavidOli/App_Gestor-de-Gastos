@@ -3,32 +3,46 @@ import type { Request, Response } from "express";
 import { GastosService } from "../services/Gastos.service.js";
 import type { createGastosDTO, GastosId, updateGastoDTO } from "../types/gastos.type.js";
 import type { filtrosI } from "../types/filtros.type.js";
+import { AppMessage } from "../message/AppMessage.js";
 
 export class GastosController {
 
     static async getAllGastos(req: Query<filtrosI>, res: Response) {
-        try {
+    try {
 
-            const filtro: filtrosI = {};
+        const parametrosPermitidos = ['mes', 'anio'];
 
-            if (req.query.mes !== undefined) {
-                filtro.mes = Number(req.query.mes);
-            }
+        const propiedades = Object.keys(req.query);
 
-            if (req.query.anio !== undefined) {
-                filtro.anio = Number(req.query.anio);
-            }
-            const gastos = await GastosService.getGastos(filtro);
-            return res.status(200).json({
-                msg: "gastos obtenidos correctamente",
-                gastos
-            })
-        } catch (error) {
-            return res.status(500).json({
-                msg: error instanceof Error ? error.message : "Error interno"
-            })
+        if (propiedades.some(propiedad => !parametrosPermitidos.includes(propiedad))) {
+            throw new AppMessage(400, 'Parámetro no permitido por el sistema');
         }
+
+        const filtro: filtrosI = {};
+
+        if (req.query.mes !== undefined) {
+            filtro.mes = Number(req.query.mes);
+        }
+
+        if (req.query.anio !== undefined) {
+            filtro.anio = Number(req.query.anio);
+        }
+
+        const gastos = await GastosService.getGastos(filtro);
+
+        return res.status(200).json({
+            msg: 'Gastos obtenidos correctamente',
+            gastos
+        });
+
+    } catch (error) {
+        return res.status(
+            error instanceof AppMessage ? error.statusCode : 500
+        ).json({
+            msg: error instanceof Error ? error.message : 'Error interno'
+        });
     }
+}
     static async createGasto(req: Body<createGastosDTO>, res: Response) {
         try {
             const datos = req.body;
